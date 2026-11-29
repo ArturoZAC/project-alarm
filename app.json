@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "project-alarm",
+    "slug": "project-alarm",
+    "version": "1.0.0",
+    "scheme": "project-alarm",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "backgroundColor": "#ffffff"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "tsconfigPaths": true
+    },
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.arturozac.projectalarm"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "6808a8ed-32a0-4d41-b8aa-285b9393cc0a"
+      }
+    }
+  }
+}
