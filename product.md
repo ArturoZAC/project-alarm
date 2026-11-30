@@ -91,6 +91,15 @@ Notas de diseño:
 - Alarmas compartidas o por ubicación.
 - Publicación en tiendas.
 
+## Estado actual
+
+Repositorio inicializado desde `create-expo-stack` y sin dominio implementado: no existe
+programación de alarmas, ni notificaciones, ni reto, ni persistencia. Lo único real es el
+esqueleto de navegación y dos componentes base (`Button`, `Container`).
+
+La estructura del código y las convenciones están en `README.md` y `AGENTS.md`; este
+documento describe el producto, no la implementación.
+
 ## Pendientes (no bloquean el desarrollo)
 
 - Tipos de reto: matemáticas, escribir frase, memoria, sacudir.
