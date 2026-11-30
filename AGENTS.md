@@ -17,8 +17,8 @@ carpetas en [`README.md`](./README.md). **Este archivo manda en convenciones.**
   va a `components/` del módulo, no al mismo archivo.
 - Props tipadas en la firma del componente. Nada de `React.FC`.
 - Nada de `forwardRef`: en React 19 `ref` es una prop normal.
-- Ningún `interface` ni `type` exportado dentro de un componente, hook o store. Se van a
-  `interfaces/` con sufijo `.interface.ts`.
+- Una sola interface en el archivo del componente, sin exportar, y solo con props. Cualquier
+  otro tipo va a `interfaces/` con sufijo `.interface.ts`.
 - `export default` solo en rutas (`src/app/*`), porque Expo Router lo exige. Todo lo demás
   es named export.
 - Sin barrels ni `index.ts` de re-export: se importa el archivo exacto.
@@ -31,8 +31,8 @@ carpetas en [`README.md`](./README.md). **Este archivo manda en convenciones.**
 | Hook                      | prefijo `use`          | `useAlarmTimer.ts`   |
 | Store                     | `.store.ts`            | `alarm.store.ts`     |
 | Constantes                | `.constants.ts`        | `alarm.constants.ts` |
-| Tipos e interfaces        | `.interface.ts`        | `Alarm.interface.ts` |
-| `StyleSheet` de excepción | `.styles.ts`           | `Button.styles.ts`   |
+| Tipos e interfaces        | minúsculas + sufijo    | `alarm.interface.ts` |
+| `StyleSheet` de excepción | `.styles.ts`           | `button.styles.ts`   |
 | Ruta                      | kebab-case minúsculas  | `alarm.tsx`          |
 
 Sufijo obligatorio en todo salvo componentes: se sabe de qué carpeta viene sin abrir el
@@ -47,10 +47,10 @@ archivo.
 
 ## Estilos
 
-- 100% Tailwind vía NativeWind en `className`.
-- Las clases viven en `const styles` al cierre del archivo y se consumen con `styles.x`.
-- `style` permitido solo si Tailwind no logra el diseño; en ese caso `StyleSheet.create` va a
-  `X.styles.ts`.
+- 100% Tailwind vía NativeWind, con las clases escritas directo en `className`.
+- Prohibido el objeto `styles` al final del archivo: nada de `styles.x`.
+- `style` permitido solo si Tailwind no logra el diseño; en ese caso `StyleSheet.create` va
+  a `X.styles.ts`.
 - Iconos con `@expo/vector-icons` (Ionicons, MaterialIcons, FontAwesome). Nada de lucide,
   heroicons ni tabler.
 

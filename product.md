@@ -93,7 +93,7 @@ Notas de diseño:
 
 ## Estado actual
 
-Repositorio inicializado desde `create-expo-stack` y sin dominio implementado: no existe
+Código reorganizado bajo `src/` (rutas en `src/app`) y sin dominio implementado: no existe
 programación de alarmas, ni notificaciones, ni reto, ni persistencia. Lo único real es el
 esqueleto de navegación y dos componentes base (`Button`, `Container`).
 
