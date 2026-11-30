@@ -25,16 +25,18 @@ la estructura.
 
 ## Comandos
 
-| Comando              | Qué hace                   |
-| -------------------- | -------------------------- |
-| `pnpm start`         | Metro con dev client       |
-| `pnpm android`       | Build y corrida en celular |
-| `pnpm prebuild`      | Regenera `android/`        |
-| `pnpm lint`          | ESLint + Prettier (check)  |
-| `pnpm format`        | ESLint `--fix` + Prettier  |
-| `pnpm build:dev`     | EAS Build (development)    |
-| `pnpm build:preview` | EAS Build (preview)        |
-| `pnpm build:prod`    | EAS Build (production)     |
+| Comando              | Qué hace                         |
+| -------------------- | -------------------------------- |
+| `pnpm start`         | Metro con dev client             |
+| `pnpm android`       | Build y corrida en celular       |
+| `pnpm prebuild`      | Regenera `android/`              |
+| `pnpm check`         | TypeScript + ESLint + Prettier   |
+| `pnpm typecheck`     | Solo TypeScript (`tsc --noEmit`) |
+| `pnpm lint`          | ESLint + Prettier (check)        |
+| `pnpm format`        | ESLint `--fix` + Prettier        |
+| `pnpm build:dev`     | EAS Build (development)          |
+| `pnpm build:preview` | EAS Build (preview)              |
+| `pnpm build:prod`    | EAS Build (production)           |
 
 `android/` está gitignoreado y se regenera con `prebuild`: nunca se edita a mano.
 

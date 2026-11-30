@@ -17,7 +17,7 @@ module.exports = defineConfig([
         'error',
         {
           groups: [
-            ['^react$', '^react/'],
+            ['^react$', '^react\\u0000$', '^react/'],
             ['^expo', '^@expo', '^react-native'],
             ['^@?\\w'],
             ['^@/'],
