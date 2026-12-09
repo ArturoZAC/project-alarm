@@ -13,6 +13,7 @@
     "plugins": [
       "expo-router",
       "expo-notifications",
+      "./plugins/withMainActivityFlags",
       [
         "expo-splash-screen",
         {
@@ -38,7 +39,14 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.arturozac.projectalarm",
-      "permissions": ["android.permission.USE_EXACT_ALARM", "android.permission.POST_NOTIFICATIONS"]
+      "permissions": [
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.WAKE_LOCK"
+      ]
     },
     "extra": {
       "router": {},

@@ -17,6 +17,12 @@ export interface AlarmOccurrence {
   identifier: string; // `${alarmId}@YYYY-MM-DD` en hora local
 }
 
+export interface NativeOccurrence {
+  identifier: string; // `${alarmId}@YYYY-MM-DD` en hora local
+  alarmId: string;
+  triggerAtMs: number; // epoch ms
+}
+
 export interface AlarmStoreActions {
   addAlarm: (input: Omit<Alarm, 'id' | 'createdAt'>) => void;
   updateAlarm: (id: string, patch: Partial<Omit<Alarm, 'id'>>) => void;
