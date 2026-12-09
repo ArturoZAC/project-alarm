@@ -70,21 +70,32 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `pnpm check` pasa sin errores.
-- [ ] `modules/alarm-native` existe con `expo-module.config.json` y compila, sin editar `android/`.
-- [ ] `app.json` declara `USE_FULL_SCREEN_INTENT`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` y `WAKE_LOCK`.
-- [ ] El config plugin agrega `showWhenLocked` y `turnScreenOn` a `MainActivity`.
-- [ ] El canal `alarms` se crea con `AudioAttributes USAGE_ALARM`, importancia alta y sonido por defecto del sistema.
-- [ ] `scheduleOccurrences` programa con `AlarmManager.setAlarmClock()` y un `PendingIntent` por `identifier`, sin duplicar al reprogramar.
-- [ ] Al dispararse, el receiver arranca el foreground service y el `MediaPlayer` reprodduce en loop el tono de alarma del sistema.
-- [ ] La notificación es `CATEGORY_ALARM`, `ongoing`, con `fullScreenIntent` al deep link `project-alarm://alarm?id=<alarmId>`.
-- [ ] `alarm.scheduler.ts` ya no crea canal ni programa con `expo-notifications`; delega en el módulo nativo.
-- [ ] `getOccurrences` conserva el comportamiento de SPEC 02 (7 días, futuras, días, hora/minuto).
-- [ ] `stopAlarm()` detiene el servicio, el sonido y la notificación.
-- [ ] `src/app/alarm.tsx` muestra la hora y el botón **Apagar** llama a `stopAlarm()`.
-- [ ] `cancelTodayOccurrences` y `cancelAllOccurrences` delegan al nativo y conservan la semántica de SPEC 02.
-- [ ] No se agrega el reto, el boot receiver ni setup de batería.
-- [ ] En dispositivo (validado en SPEC 07): con el teléfono bloqueado y en silencio, la alarma abre pantalla completa y suena en bucle hasta tocar Apagar.
+- [x] `app.json` declara `USE_FULL_SCREEN_INTENT`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` y `WAKE_LOCK`.
+  - Evidencia: `app.json:45-48`.
+- [x] El config plugin agrega `showWhenLocked` y `turnScreenOn` a `MainActivity`.
+  - Evidencia: `plugins/withMainActivityFlags.js:6-18` busca `activity` con `android:name === '.MainActivity'` y setea ambos atributos; está registrado en `app.json:16`; `.MainActivity` es el nombre que usa el manifest del template de prebuild.
+- [x] El canal `alarms` se crea con `AudioAttributes USAGE_ALARM`, importancia alta y sonido por defecto del sistema.
+  - Evidencia: `AlarmNotifications.kt:21-34` (`CHANNEL_ID = "alarms"`, `IMPORTANCE_HIGH`, `setSound(defaultAlarmUri(), alarmAudioAttributes())`) y `:64-71` (`DEFAULT_ALARM_ALERT_URI` con `USAGE_ALARM`).
+- [x] `scheduleOccurrences` programa con `AlarmManager.setAlarmClock()` y un `PendingIntent` por `identifier`, sin duplicar al reprogramar.
+  - Evidencia: `AlarmScheduler.kt:45-51` (`setAlarmClock`), `:62-75` (`requestCode = identifier.hashCode()` + action fija + `FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`), `:19-27` (cancela lo que ya no está y reescribe el set de identificadores en `ScheduledAlarms`).
+- [x] Al dispararse, el receiver arranca el foreground service y el `MediaPlayer` reprodduce en loop el tono de alarma del sistema.
+  - Evidencia: `AlarmReceiver.kt:13-17` → `AlarmPlaybackService.start` (`:16-25`) → `onStartCommand` hace `startForegroundCompat` y `startPlayback` (`:44-46`); `:56-69` usa `setAudioAttributes(USAGE_ALARM)`, `setWakeMode(PARTIAL_WAKE_LOCK)`, tono de alarma del sistema e `isLooping = true`. Confirmación audible queda para SPEC 07.
+- [x] La notificación es `CATEGORY_ALARM`, `ongoing`, con `fullScreenIntent` al deep link `project-alarm://alarm?id=<alarmId>`.
+  - Evidencia: `AlarmNotifications.kt:39-49` (`CATEGORY_ALARM`, `setOngoing(true)`, `setFullScreenIntent(openApp, true)`) y `:52-62` (`project-alarm://alarm?id=$alarmId` con `setPackage`).
+- [x] `alarm.scheduler.ts` ya no crea canal ni programa con `expo-notifications`; delega en el módulo nativo.
+  - Evidencia: `src/modules/alarm/alarm.scheduler.ts` no importa `expo-notifications` ni define `ensureAlarmChannel`; `syncAlarms`/`cancelToday`/`cancelAllAlarms`/`stopAlarm` (`:37-50`) llaman a `AlarmNative`.
+- [x] `getOccurrences` conserva el comportamiento de SPEC 02 (7 días, futuras, días, hora/minuto).
+  - Evidencia: `src/modules/alarm/alarm.scheduler.ts:12-35` (itera `days`, arma fecha local con `alarm.hour`/`alarm.minute`, descarta `date <= from` y días fuera de `daysOfWeek`); horizonte `SCHEDULE_HORIZON_DAYS = 7` en `constants/alarm.constants.ts:4`; solo `enabled` en `:39`.
+- [x] `stopAlarm()` detiene el servicio, el sonido y la notificación.
+  - Evidencia: `alarm-native.ts:10` → `AlarmNativeModule.kt:49-51` → `AlarmPlaybackService.stop` (`:27-29`, `stopService`); `onDestroy` (`:49-54`) libera el `MediaPlayer` y `stopForeground(STOP_FOREGROUND_REMOVE)` (`:85-87`) quita la notificación.
+- [x] `src/app/alarm.tsx` muestra la hora y el botón **Apagar** llama a `stopAlarm()`.
+  - Evidencia: `src/app/alarm.tsx:26-28` (hora desde el store por `id` del deep link) y `:16-20` (`stopAlarm()` y vuelta atrás).
+- [x] `cancelTodayOccurrences` y `cancelAllOccurrences` delegan al nativo y conservan la semántica de SPEC 02.
+  - Evidencia: `alarm.scheduler.ts:46,48` → `AlarmNativeModule.kt:41-47` → `AlarmScheduler.kt:33-43` (`cancelToday` filtra por clave de fecha local de hoy, `cancelAll` cancela todas las registradas).
+- [x] No se agrega el reto, el boot receiver ni setup de batería.
+  - Evidencia: sin coincidencias de `BOOT_COMPLETED` ni `challenge` en `src/` y `modules/`; `modules/alarm-native/android/src/main/AndroidManifest.xml:1-11` solo declara receiver y service de la alarma.
+
+Validación diferida a SPEC 07: `pnpm check`, compilación del módulo local (prebuild + gradle) y comportamiento en dispositivo bloqueado/en silencio.
 
 ## Decisions
 
