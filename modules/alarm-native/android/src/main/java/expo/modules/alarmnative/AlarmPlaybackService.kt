@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.IBinder
@@ -36,6 +37,7 @@ class AlarmPlaybackService : Service() {
   }
 
   private var player: MediaPlayer? = null
+  private var originalAlarmVolume: Int? = null
 
   fun setSoundEnabled(enabled: Boolean) {
     val current = player ?: return
@@ -71,12 +73,15 @@ class AlarmPlaybackService : Service() {
     instance = null
     player?.release()
     player = null
+    restoreAlarmVolume()
     stopForegroundCompat()
     super.onDestroy()
   }
 
   private fun startPlayback() {
     if (player != null) return
+
+    raiseAlarmVolume()
 
     player = runCatching {
       MediaPlayer().apply {
@@ -88,6 +93,29 @@ class AlarmPlaybackService : Service() {
         start()
       }
     }.getOrNull()
+  }
+
+  private fun raiseAlarmVolume() {
+    if (originalAlarmVolume != null) return
+
+    val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    originalAlarmVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+
+    runCatching {
+      audio.setStreamVolume(
+        AudioManager.STREAM_ALARM,
+        audio.getStreamMaxVolume(AudioManager.STREAM_ALARM),
+        0
+      )
+    }
+  }
+
+  private fun restoreAlarmVolume() {
+    val original = originalAlarmVolume ?: return
+    originalAlarmVolume = null
+
+    val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    runCatching { audio.setStreamVolume(AudioManager.STREAM_ALARM, original, 0) }
   }
 
   private fun startForegroundCompat(alarmId: String) {

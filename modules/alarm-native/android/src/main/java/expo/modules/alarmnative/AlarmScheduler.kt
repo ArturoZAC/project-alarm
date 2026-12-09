@@ -42,6 +42,21 @@ object AlarmScheduler {
     ScheduledAlarms.read(context).keys.forEach { cancel(context, it) }
   }
 
+  fun rearm(context: Context) {
+    val scheduled = ScheduledAlarms.read(context)
+    val future = scheduled.filterValues { it > System.currentTimeMillis() }
+
+    scheduled.keys
+      .filterNot(future::containsKey)
+      .forEach { ScheduledAlarms.remove(context, it) }
+
+    future.forEach { (identifier, triggerAtMs) ->
+      schedule(context, ScheduledAlarm(identifier, identifier.substringBefore('@'), triggerAtMs))
+    }
+
+    ScheduledAlarms.write(context, future)
+  }
+
   private fun schedule(context: Context, occurrence: ScheduledAlarm) {
     val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     manager.setAlarmClock(

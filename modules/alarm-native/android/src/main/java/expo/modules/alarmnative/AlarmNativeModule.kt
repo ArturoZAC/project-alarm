@@ -1,6 +1,11 @@
 package expo.modules.alarmnative
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
@@ -52,6 +57,43 @@ class AlarmNativeModule : Module() {
 
     Function("setAlarmSoundEnabled") { enabled: Boolean ->
       AlarmPlaybackService.setSoundEnabled(enabled)
+    }
+
+    Function("isIgnoringBatteryOptimizations") {
+      val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+      power.isIgnoringBatteryOptimizations(context.packageName)
+    }
+
+    Function("openBatteryOptimizationSettings") {
+      startFirst(
+        listOf(
+          Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).setData(packageUri()),
+          Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        )
+      )
+    }
+
+    Function("openAutostartSettings") {
+      startFirst(
+        listOf(
+          Intent().setComponent(
+            ComponentName(
+              "com.miui.securitycenter",
+              "com.miui.permcenter.autostart.AutoStartManagementActivity"
+            )
+          ),
+          Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(packageUri())
+        )
+      )
+    }
+  }
+
+  private fun packageUri(): Uri = Uri.parse("package:${context.packageName}")
+
+  private fun startFirst(candidates: List<Intent>) {
+    for (intent in candidates) {
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      if (runCatching { context.startActivity(intent) }.isSuccess) return
     }
   }
 }
