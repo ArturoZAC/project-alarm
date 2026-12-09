@@ -4,12 +4,10 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { formatTime } from '@/modules/alarm/alarm.format';
 import { approveChain, setAlarmSoundEnabled } from '@/modules/alarm/alarm.scheduler';
 import { useAlarmStore } from '@/modules/alarm/store/alarm.store';
 import { ChallengePanel } from '@/modules/challenge/components/ChallengePanel';
-
-const formatTime = (hour: number, minute: number) =>
-  `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
 
 const Alarm = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
