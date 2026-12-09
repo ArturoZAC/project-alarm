@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { toLocalDateKey } from '@/modules/alarm/alarm.date';
 import {
   ALARM_STORAGE_KEY,
   ALARM_STORAGE_VERSION,
@@ -35,6 +36,7 @@ export const useAlarmStore = create<AlarmStore>()(
   persist(
     (set, get) => ({
       alarms: [],
+      lastApprovedOn: null,
       addAlarm: (input) => {
         if (!isValidTime(input.hour, input.minute)) return;
         if (!hasValidDays(input.daysOfWeek)) return;
@@ -76,12 +78,13 @@ export const useAlarmStore = create<AlarmStore>()(
         })),
       getActiveAlarms: () => get().alarms.filter((alarm) => alarm.enabled),
       getAlarmById: (id) => get().alarms.find((alarm) => alarm.id === id),
+      markChainApproved: () => set({ lastApprovedOn: toLocalDateKey(new Date()) }),
     }),
     {
       name: ALARM_STORAGE_KEY,
       version: ALARM_STORAGE_VERSION,
       storage: createJSONStorage<AlarmStoreState>(() => AsyncStorage),
-      partialize: (state) => ({ alarms: state.alarms }),
+      partialize: (state) => ({ alarms: state.alarms, lastApprovedOn: state.lastApprovedOn }),
     }
   )
 );

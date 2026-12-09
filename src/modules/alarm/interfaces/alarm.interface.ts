@@ -9,6 +9,7 @@ export interface Alarm {
 
 export interface AlarmStoreState {
   alarms: Alarm[];
+  lastApprovedOn: string | null; // 'YYYY-MM-DD' local; null = nunca aprobado
 }
 
 export interface AlarmOccurrence {
@@ -31,6 +32,7 @@ export interface AlarmStoreActions {
   toggleAlarm: (id: string) => void;
   getActiveAlarms: () => Alarm[];
   getAlarmById: (id: string) => Alarm | undefined;
+  markChainApproved: () => void;
 }
 
 export type AlarmStore = AlarmStoreState & AlarmStoreActions;

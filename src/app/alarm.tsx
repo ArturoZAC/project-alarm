@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { setAlarmSoundEnabled, stopAlarm } from '@/modules/alarm/alarm.scheduler';
+import { approveChain, setAlarmSoundEnabled } from '@/modules/alarm/alarm.scheduler';
 import { useAlarmStore } from '@/modules/alarm/store/alarm.store';
 import { ChallengePanel } from '@/modules/challenge/components/ChallengePanel';
 
@@ -17,7 +17,7 @@ const Alarm = () => {
   const [isChallenging, setIsChallenging] = useState(false);
 
   const handleSolved = () => {
-    stopAlarm();
+    void approveChain();
     if (router.canGoBack()) router.back();
     else router.replace('/');
   };

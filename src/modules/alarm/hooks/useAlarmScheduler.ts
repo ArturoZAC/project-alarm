@@ -17,13 +17,13 @@ export const useAlarmScheduler = () => {
         }),
       });
       await Notifications.requestPermissionsAsync();
-      await syncAlarms(useAlarmStore.getState().alarms);
+      await syncAlarms(useAlarmStore.getState().alarms, useAlarmStore.getState().lastApprovedOn);
     };
 
     start();
 
     return useAlarmStore.subscribe((state) => {
-      void syncAlarms(state.alarms);
+      void syncAlarms(state.alarms, state.lastApprovedOn);
     });
   }, []);
 };
