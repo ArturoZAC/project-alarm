@@ -17,6 +17,10 @@ expo-env.d.ts
 /ios
 /android
 
+# cachés y salida de gradle de los módulos nativos
+**/android/.gradle/
+**/android/build/
+
 # macOS
 .DS_Store
 

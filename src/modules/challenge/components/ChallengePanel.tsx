@@ -1,5 +1,6 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
+
+import { useFocusEffect } from 'expo-router';
 import { AppState, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -33,7 +34,13 @@ export const ChallengePanel = ({ onSolved, onEscaped, onSoundChange }: Challenge
     onEscaped();
   }, [onEscaped, onSoundChange]);
 
-  useFocusEffect(useCallback(() => () => handleEscape(), [handleEscape]));
+  // useFocusEffect cleanup also runs when the deps change; the ref keeps it blur-only.
+  const escapeRef = useRef(handleEscape);
+  useEffect(() => {
+    escapeRef.current = handleEscape;
+  }, [handleEscape]);
+
+  useFocusEffect(useCallback(() => () => escapeRef.current(), []));
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {

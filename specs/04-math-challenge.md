@@ -90,17 +90,28 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `src/modules/settings` expone `useSettingsStore` con `challengeSeconds` persistido en `settings-store` versión 1 (default 15, `partialize` solo `challengeSeconds`).
-- [ ] `challenge` obtiene la duración del reto de `settings`; el literal 15 no está en el módulo `challenge`.
-- [ ] `createProblem()` genera suma o resta de dos operandos entre 10 y 99, sin resultado negativo, con `answer` correcta y `text` legible.
-- [ ] Cada entrada al reto y cada fallo generan un problema nuevo y reinician el contador.
-- [ ] Tocar **Apagar** deja de sonar (`setAlarmSoundEnabled(false)`) sin detener el servicio ni la notificación, y muestra el reto.
-- [ ] Al llegar a 0 s o errar: el sonido vuelve ~5 s (`phase === 'burst'`), luego se corta y aparece el problema siguiente.
-- [ ] Al acertar: `stopAlarm()` corta sonido y notificación, y la pantalla vuelve atrás.
-- [ ] El reto no tiene botón de rendirse, saltar ni cerrar; solo dígitos, borrar y enviar cuando haya input.
-- [ ] Perder foco o pasar a background durante el reto reanuda el sonido y descarta el reto.
-- [ ] `setAlarmSoundEnabled` pausa/reanuda el `MediaPlayer` sin matar el service ni el wake lock.
-- [ ] No se cancela la cadena, no se agregan otros tipos de reto ni pantalla de ajustes.
+- [x] `src/modules/settings` expone `useSettingsStore` con `challengeSeconds` persistido en `settings-store` versión 1 (default 15, `partialize` solo `challengeSeconds`).
+  - Evidencia: `settings.store.ts:15-31` (`name: SETTINGS_STORAGE_KEY`, `version: SETTINGS_STORAGE_VERSION`, `partialize` solo `challengeSeconds`), `settings.constants.ts:1-4` (`'settings-store'`, `1`, `DEFAULT_CHALLENGE_SECONDS = 15`) y `settings.interface.ts:1-9`.
+- [x] `challenge` obtiene la duración del reto de `settings`; el literal 15 no está en el módulo `challenge`.
+  - Evidencia: `useChallenge.ts:16` (`challengeSeconds` desde `useSettingsStore`), `:20,27,28` lo usan para `secondsLeft`/`deadline`; sin coincidencias de `15` en `src/modules/challenge/`.
+- [x] `createProblem()` genera suma o resta de dos operandos entre 10 y 99, sin resultado negativo, con `answer` correcta y `text` legible.
+  - Evidencia: `challenge.generator.ts:6-18` (dos `randomInt(MIN_OPERAND, MAX_OPERAND)`, `MAX_OPERAND - MIN_OPERAND` para la resta con `high`/`low`, `answer` derivada del mismo par, `text` `"a + b"`/`"a - b"`); constantes en `challenge.constants.ts:1-2`.
+- [x] Cada entrada al reto y cada fallo generan un problema nuevo y reinician el contador.
+  - Evidencia: `useChallenge.ts:17` (problema inicial por montaje; `ChallengePanel` se monta en cada entrada, `alarm.tsx:28-33`), `:24-30` (`startProblem` nuevo problema + `deadline` + `secondsLeft`) invocado desde `:37-40` al terminar `BURST_SECONDS`.
+- [x] Tocar **Apagar** deja de sonar (`setAlarmSoundEnabled(false)`) sin detener el servicio ni la notificación, y muestra el reto.
+  - Evidencia: `alarm.tsx:39` monta `ChallengePanel` → `ChallengePanel.tsx:24-26` llama `onSoundChange(phase === 'burst')` = `false` → `alarm.tsx:32` `setAlarmSoundEnabled` → `alarm.scheduler.ts:52` → `AlarmNativeModule.kt:53-55` → `AlarmPlaybackService.kt:40-48` (solo `pause()`); `stop`/`stopForeground` (`:33-35`, `:70-76`) no se invocan.
+- [x] Al llegar a 0 s o errar: el sonido vuelve ~5 s (`phase === 'burst'`), luego se corta y aparece el problema siguiente.
+  - Evidencia: timeout en `useChallenge.ts:46-51` (`remaining === 0` → `fail()`), error en `:67-72`; `fail` (`:32-41`) pone `phase = 'burst'` y agenda `BURST_SECONDS * 1000` (`challenge.constants.ts:4` = 5) → `startProblem` (nuevo problema, `phase = 'answering'`); sonido on/off en `ChallengePanel.tsx:24-26`. Audible en SPEC 07.
+- [x] Al acertar: `stopAlarm()` corta sonido y notificación, y la pantalla vuelve atrás.
+  - Evidencia: `useChallenge.ts:70` (`onSolved`) → `alarm.tsx:19-23` (`stopAlarm()` + `router.back()/replace('/')`) → `alarm.scheduler.ts:50` → `AlarmNativeModule.kt:49-51` → `AlarmPlaybackService.stop` + `onDestroy` (`:70-76`) libera el player y quita la notificación.
+- [x] El reto no tiene botón de rendirse, saltar ni cerrar; solo dígitos, borrar y enviar cuando haya input.
+  - Evidencia: `ChallengePanel.tsx:60-79` solo teclado 0-9, `Borrar` y `Enviar` condicionado a `input.length > 0`; sin botón de salida. `useFocusEffect`/`AppState` son el único descarte (`:36-50`).
+- [x] Perder foco o pasar a background durante el reto reanuda el sonido y descarta el reto.
+  - Evidencia: `ChallengePanel.tsx:28-34` (`handleEscape` → `onSoundChange(true)` + `onEscaped`), `:42` (cleanup de `useFocusEffect`, desacoplado por `escapeRef` para que el cleanup corra solo al perder foco y no al re-renderizar) y `:44-50` (`AppState` distinto de `active`); `onEscaped` en `alarm.tsx:31` vuelve al estado sonando. Evento real en dispositivo: SPEC 07.
+- [x] `setAlarmSoundEnabled` pausa/reanuda el `MediaPlayer` sin matar el service ni el wake lock.
+  - Evidencia: `alarm-native.ts:11` ↔ `AlarmNativeModule.kt:53-55` ↔ `AlarmPlaybackService.kt:18-20,40-48` (`start()`/`pause()` sobre el player vigente; `setWakeMode` en `:84` sigue intacto y el service/notificación no se tocan). Confirmación audible: SPEC 07.
+- [x] No se cancela la cadena, no se agregan otros tipos de reto ni pantalla de ajustes.
+  - Evidencia: `alarm.tsx:19-23` solo llama `stopAlarm()` (sin `cancelToday`/`cancelAllAlarms`); `src/app` solo tiene `_layout`, `index`, `+not-found` y `alarm`; `src/modules/challenge/` solo expone generador, hook y panel de suma/resta; no hay pantalla de ajustes.
 
 Validación diferida a SPEC 07: `pnpm check` y comportamiento en dispositivo bloqueado/en silencio.
 
