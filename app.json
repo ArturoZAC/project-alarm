@@ -12,6 +12,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-notifications",
       [
         "expo-splash-screen",
         {
@@ -36,7 +37,8 @@
         "foregroundImage": "./src/assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.arturozac.projectalarm"
+      "package": "com.arturozac.projectalarm",
+      "permissions": ["android.permission.USE_EXACT_ALARM", "android.permission.POST_NOTIFICATIONS"]
     },
     "extra": {
       "router": {},

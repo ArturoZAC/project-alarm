@@ -11,6 +11,12 @@ export interface AlarmStoreState {
   alarms: Alarm[];
 }
 
+export interface AlarmOccurrence {
+  alarmId: string;
+  date: Date;
+  identifier: string; // `${alarmId}@YYYY-MM-DD` en hora local
+}
+
 export interface AlarmStoreActions {
   addAlarm: (input: Omit<Alarm, 'id' | 'createdAt'>) => void;
   updateAlarm: (id: string, patch: Partial<Omit<Alarm, 'id'>>) => void;

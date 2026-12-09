@@ -1,6 +1,9 @@
 export const ALARM_STORAGE_KEY = 'alarm-store';
 export const ALARM_STORAGE_VERSION = 1;
 
+export const ALARM_CHANNEL_ID = 'alarms';
+export const SCHEDULE_HORIZON_DAYS = 7;
+
 export const DAYS_OF_WEEK = [
   { value: 0, label: 'Domingo' },
   { value: 1, label: 'Lunes' },
