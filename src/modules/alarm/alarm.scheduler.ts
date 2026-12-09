@@ -48,3 +48,5 @@ export const cancelToday = () => AlarmNative.cancelTodayOccurrences();
 export const cancelAllAlarms = () => AlarmNative.cancelAllOccurrences();
 
 export const stopAlarm = () => AlarmNative.stopAlarm();
+
+export const setAlarmSoundEnabled = (enabled: boolean) => AlarmNative.setAlarmSoundEnabled(enabled);

@@ -8,6 +8,7 @@ interface AlarmNativeModule {
   cancelTodayOccurrences: () => Promise<void>;
   cancelAllOccurrences: () => Promise<void>;
   stopAlarm: () => void;
+  setAlarmSoundEnabled: (enabled: boolean) => void;
 }
 
 export const AlarmNative = requireNativeModule<AlarmNativeModule>('AlarmNative');
