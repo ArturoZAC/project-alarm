@@ -42,7 +42,7 @@ export const ensureAlarmChannel = async () => {
   await Notifications.setNotificationChannelAsync(ALARM_CHANNEL_ID, {
     name: 'Alarmas',
     importance: Notifications.AndroidImportance.HIGH,
-    sound: 'default',
+    // Sin `sound`: hereda el sonido del sistema (`'default'` hace que el nativo loguee error).
   });
 };
 

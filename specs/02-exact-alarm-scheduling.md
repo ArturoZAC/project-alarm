@@ -14,7 +14,7 @@
 - Canal de notificaciones `alarms` con importancia alta y sonido default.
 - Permisos pedidos al abrir la app.
 - Cálculo de ocurrencias: próximas 7 fechas de cada alarma según su `daysOfWeek`.
-- Programación con trigger `DATE` + `delivery: 'alarmClock'` e identificador determinista `${alarmId}@YYYY-MM-DD`.
+- Programación con trigger `DATE` e identificador determinista `${alarmId}@YYYY-MM-DD`.
 - Contenido de notificación: `sticky: true`, `autoDismiss: false`, `sound: 'default'`, `data.alarmId`.
 - Cancelación de las instancias de hoy y cancelación total, reutilizables por SPEC 05.
 - Re-armado al abrir la app (sincroniza las próximas 7 fechas).
@@ -69,17 +69,20 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `pnpm check` pasa sin errores.
-- [ ] `app.json` incluye el plugin `expo-notifications` y los permisos `USE_EXACT_ALARM` y `POST_NOTIFICATIONS`.
-- [ ] Al abrir la app se crea el canal `alarms` con importancia alta y sonido default, y se solicita el permiso de notificaciones.
-- [ ] `getOccurrences(alarm, now, 7)` devuelve solo fechas futuras cuyos días están en `daysOfWeek`, con la hora/minuto de la alarma, máximo 7.
-- [ ] `syncAlarms` programa una notificación por ocurrencia con identificador `${alarmId}@YYYY-MM-DD`, trigger `DATE` y canal `alarms`.
-- [ ] El contenido de cada notificación es `sticky: true`, `autoDismiss: false`, `sound: 'default'` y lleva `data.alarmId`.
-- [ ] Las alarmas con `enabled: false` no generan notificaciones.
-- [ ] `cancelToday` elimina solo las notificaciones con fecha de hoy y conserva las de días futuros.
-- [ ] `cancelAllAlarms` elimina todas las notificaciones programadas por la app.
-- [ ] Reabrir la app reprograma las próximas 7 fechas sin duplicar identificadores.
-- [ ] No se agrega pantalla, componente visual ni full-screen (SPEC 03).
+- [x] `pnpm check` pasa sin errores.
+  - Evidencia: corrido por el humano (tsc --noEmit && eslint && prettier -c); único fallo previo fue Prettier por CRLF en dos archivos, ya normalizados a LF.
+- [x] `app.json` incluye el plugin `expo-notifications` y los permisos `USE_EXACT_ALARM` y `POST_NOTIFICATIONS`.
+- [x] Al abrir la app se crea el canal `alarms` con importancia alta y sonido default, y se solicita el permiso de notificaciones.
+  - Evidencia: cadena estática `_layout.tsx:9` → `useAlarmScheduler` → `requestPermissionsAsync` + `syncAlarms` → `ensureAlarmChannel` (`AndroidImportance.HIGH`, sin `sound` para heredar el default del sistema), contrastada con docs de Expo y con el nativo de `expo-notifications` 56.0.26 (`createSoundUriFromArguments` → `DEFAULT_NOTIFICATION_URI`). Confirmación en dispositivo diferida a SPEC 07.
+- [x] `getOccurrences(alarm, now, 7)` devuelve solo fechas futuras cuyos días están en `daysOfWeek`, con la hora/minuto de la alarma, máximo 7.
+- [x] `syncAlarms` programa una notificación por ocurrencia con identificador `${alarmId}@YYYY-MM-DD`, trigger `DATE` y canal `alarms`.
+- [x] El contenido de cada notificación es `sticky: true`, `autoDismiss: false`, `sound: 'default'` y lleva `data.alarmId`.
+- [x] Las alarmas con `enabled: false` no generan notificaciones.
+- [x] `cancelToday` elimina solo las notificaciones con fecha de hoy y conserva las de días futuros.
+- [x] `cancelAllAlarms` elimina todas las notificaciones programadas por la app.
+- [x] Reabrir la app reprograma las próximas 7 fechas sin duplicar identificadores.
+  - Evidencia: `syncAlarms` se re-ejecuta al montar (`useAlarmScheduler.ts:20`) y envía `identifier` explícito; el nativo de 56.0.26 guarda por clave de identificador (`SharedPreferencesNotificationsStore.saveNotificationRequest`) y reusa el `PendingIntent` con `FLAG_UPDATE_CURRENT`, así que reprogramar reemplaza. Confirmación en dispositivo diferida a SPEC 07.
+- [x] No se agrega pantalla, componente visual ni full-screen (SPEC 03).
 
 ## Decisions
 
